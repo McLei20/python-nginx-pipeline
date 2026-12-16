@@ -17,4 +17,4 @@ jobs:
         run: docker compose config
       
       - name: Build Docker image
-        run: docker build -t my-python-app 
+        run: docker build -t my-python-app .
