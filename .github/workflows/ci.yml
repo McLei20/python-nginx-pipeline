@@ -1,0 +1,20 @@
+name: Pipeline CI
+
+on: [push]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate python syntax
+        run: python3 -m py_compile app.py
+
+      - name: Validate Docker Compose file
+        run: docker compose config
+      
+      - name: Build Docker image
+        run: docker build -t my-python-app 
