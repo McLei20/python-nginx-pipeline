@@ -1,0 +1,5 @@
+.terraform/ 
+*.tfstate
+*.tfstateb.backup
+*.tfvars
+*.tfstate.*
