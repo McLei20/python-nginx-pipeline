@@ -9,7 +9,7 @@ terraform {
 
 # Configure the AWS Provider
 provider "aws" {
-  region = "ap-southeast-1"
+  region = var.aws_region
 }
 
 data "aws_ami" "ubuntu" {
@@ -43,7 +43,7 @@ resource "aws_vpc_security_group_ingress_rule" "web_sg_ipv4" {
 }
 resource "aws_vpc_security_group_ingress_rule" "web_sg_22_ipv4" {
   security_group_id = aws_security_group.web_sg.id
-  cidr_ipv4         = "103.3.83.241/32"
+  cidr_ipv4         = var.ssh_allowed_cidr
   from_port         = 22
   ip_protocol       = "tcp"
   to_port           = 22
@@ -56,13 +56,13 @@ resource "aws_vpc_security_group_egress_rule" "web_sg_traffic_ipv4" {
 
 resource "aws_key_pair" "open_22" {
   key_name   = "open_port_22"
-  public_key = file("~/.ssh/id_ed25519.pub")
+  public_key = file(var.public_key_path)
 }
 
 resource "aws_instance" "web_instance" {
   ami                         = data.aws_ami.ubuntu.id
   user_data_replace_on_change = true
-  instance_type               = "t3.micro"
+  instance_type               = var.instance_type
   vpc_security_group_ids      = [aws_security_group.web_sg.id]
   key_name                    = aws_key_pair.open_22.key_name
   tags = {
@@ -103,7 +103,3 @@ EOF
 
 
 
-output "public_ip" {
-  description = "Public IP of the python nginx ec2 instance"
-  value       = aws_instance.web_instance.public_ip
-}
