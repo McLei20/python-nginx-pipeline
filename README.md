@@ -17,6 +17,9 @@ docker-compose.yml to run multi-container application with a single command, ins
 
 ci.yml handle the CI/CD pipeline in GitHub Actions. refs/heads/main to only trigger the deployment on main branch
 
+terraform/main.tf is use as cloud provisions of the AWS infrastructure in ap-southeast-1 (Singapore) to host the containerized application on a free tier EC2 instance.
+
+
 ## Steps to Run the App
 
 1. clone the repository
@@ -34,3 +37,44 @@ docker compose up -d --build
 ```bash
 curl http://localhost
 ```
+
+## Cloud Infrastructure (Terraform & AWS)
+
+data "aws_ami" dynamically queries Canonical's latest official Ubuntu 24.04 LTS AMI instead of hardcoding an AMI ID.
+
+aws_security_group and VPC security group rules open inbound port 80 (HTTP) for nginx and restrict inbound port 22(SSH) to a single admin IP (/32)
+
+aws_key_pair registers an SSH public key so the instance can be accessed for debugging 
+
+aws_instance launches a t3.micro Ubuntu server and runs a user_data startup script on boot to install Docker Engine, clone this repository , and start both containers via `docker compose up -d --build`
+
+### Steps to Deploy to AWS 
+
+1. Navigate to the Terraform directory and initialize the provider:
+```bash
+cd terraform
+terraform init
+```
+2. Preview and apply the infrastructure:
+```bash
+terraform plan
+terraform apply 
+```
+3. Verify the live deployment using the public_ip output:
+```bash
+curl http://<public_ip>
+```
+4. Tear down all AWS resources when finished testing:
+```bash
+terraform destroy
+```
+
+### Troubleshooting & Lessons Learned
+
+Symptom: After `terraform apply`, `curl` to the EC2 public IP failed and `docker ps -a` showed 0 containers running
+
+Root Cause: SSHing into the instance and checking /var/log/cloud-init-output.log revealed pull access denied because `user_data` referenced to wrong Docker Hub image name
+
+Fix: `user_data` in `terraform/main.tf` to clone the GitHub repository and run `docker compose up -d --build`, with `user_data_replace_on_change = true` so Terraform recreates the instance on script changes.
+
+Verification: Confirmed both `app-web-1` and `app-nginx-1` were running via `docker ps -a` and verified the live response at `http://<public_ip>` 
