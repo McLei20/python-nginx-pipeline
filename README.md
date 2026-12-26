@@ -1,16 +1,17 @@
 ```text
-    [ Developer Push ]
-            |
-            v
-    [ GitHub Actions CI/CD] --(validate & build) -> [ Docker Hub (:latest)]
-                                                                |
-        [User Browsert :80 ]                            (git clone & compose)
-                |                                               v
-                +-----------> [ AWS EC2 (ap-southeast-1) ] <----+
-                                        |
-                                [ Nginx Reverse Proxy :80 ]
-                                        |
-                                [ Python app Container :8000 ]
+                            [ Developer Push ]
+                                    |
+                                    v
+                        [ GitHub Repository ]
+                            /           \
+        (CI/CD trigger)    /             \  (git clone via user_data)
+                          v               v
+            [ GitHub Actions CI]    [ AWS EC2 (Terraform)] <--- [ User Browser :80]                     |                       |
+            (build & push :latest)  [ Nginx Reverse Proxy :80 ]
+                     |                       |
+                     v              [ Python App Container :8000 ]
+                [ Docker Hub]
+
 ```
 
 # Python + Nginx Containerized CI/CD Pipeline
