@@ -1,3 +1,7 @@
+# Python + Nginx Containerized CI/CD Pipeline
+
+## Architecture
+
 ```text
                             [ Developer Push ]
                                     |
@@ -13,8 +17,6 @@
                 [ Docker Hub]
 
 ```
-
-# Python + Nginx Containerized CI/CD Pipeline
 
 A python web application served behind nginx and containerized with docker. defined and run with docker compose, with an automated CI/CD GitHub actions pipeline that builds and publishes image to DockerHub.
 
