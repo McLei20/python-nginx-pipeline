@@ -1,3 +1,18 @@
+```text
+    [ Developer Push ]
+            |
+            v
+    [ GitHub Actions CI/CD] --(validate & build) -> [ Docker Hub (:latest)]
+                                                                |
+        [User Browsert :80 ]                            (git clone & compose)
+                |                                               v
+                +-----------> [ AWS EC2 (ap-southeast-1) ] <----+
+                                        |
+                                [ Nginx Reverse Proxy :80 ]
+                                        |
+                                [ Python app Container :8000 ]
+```
+
 # Python + Nginx Containerized CI/CD Pipeline
 
 A python web application served behind nginx and containerized with docker. defined and run with docker compose, with an automated CI/CD GitHub actions pipeline that builds and publishes image to DockerHub.
